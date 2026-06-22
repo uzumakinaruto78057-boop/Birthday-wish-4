@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Birthday Surprise 🎂</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #fcaec3;
+            background-image: radial-gradient(#ffffff 15%, transparent 16%), radial-gradient(#ffffff 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1500px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        button {
+            padding: 12px 28px;
+            background: #252526;
+            color: #4fc1ff;
+            border: 2px solid #4fc1ff;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            margin-top: 25px;
+        }
+
+        button:hover {
+            background: #4fc1ff;
+            color: #252526;
+            box-shadow: 0 6px 16px rgba(79, 193, 255, 0.4);
+        }
+
+        /* --- STAGE 1: NAME INPUT --- */
+        .input-card {
+            background: #1e1e1e;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            border-top: 30px solid #2d2d2d;
+            position: relative;
+        }
+
+        .input-card::before {
+            content: '● ● ●';
+            color: #ff5f56;
+            font-size: 12px;
+            letter-spacing: 2px;
+            position: absolute;
+            top: -22px;
+            left: 15px;
+        }
+
+        .input-card h2 {
+            color: #d4d4d4;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-card input {
+            width: 100%;
+            padding: 12px;
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            font-size: 16px;
+            color: #9cdcfe;
+            text-align: center;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .input-card input:focus {
+            border-color: #4fc1ff;
+        }
+
+        /* --- STAGE 2: IDE & CANVAS LAYER --- */
+        .cake-stage-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 140px;
+        }
+
+        .ide-window {
+            background: #1e1e1e;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            border-top: 25px solid #2d2d2d;
+            position: relative;
+            padding: 20px;
+            text-align: left;
+            color: #d4d4d4;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ide-window::before {
+            content: 'Style.css';
+            color: #858585;
+            position: absolute;
+            top: -21px;
+            left: 15px;
+            font-size: 11px;
+        }
+
+        .code-class { color: #dcdcaa; }
+        .code-property { color: #9cdcfe; }
+        .code-string { color: #ce9178; }
+
+        .typing-line {
+            display: inline-block;
+            min-width: 2px;
+            border-right: 2px solid #569cd6;
+            white-space: nowrap;
+            animation: blink 0.75s step-end infinite;
+            vertical-align: bottom;
+        }
+
+        @keyframes blink {
+            from, to { border-color: transparent }
+            50% { border-color: #569cd6; }
+        }
+
+        /* --- STAGE 3: PAPER FLIP CARD --- */
+        .card-wrapper {
+            width: 340px;
+            height: 440px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .card-wrapper.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .card-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            padding: 30px;
+        }
+
+        .card-front {
+            background: #ffffff;
+            border: 4px solid #1e1e1e;
+            color: #1e1e1e;
+        }
+
+        .card-back {
+            background: #252526;
+            color: #d4d4d4;
+            transform: rotateY(180deg);
+            border: 4px dashed #4fc1ff;
+        }
+
+        .heart-btn {
+            font-size: 65px;
+            cursor: pointer;
+            animation: pulse 1.2s infinite;
+            user-select: none;
+            transition: transform 0.2s;
+            margin: 20px 0;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.15);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* --- STAGE 4: TREE & LEAF DROPPING VIEW --- */
+        .final-split-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 950px;
+            gap: 40px;
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .final-split-layout { flex-direction: column; overflow-y: auto; height: 100vh; padding: 40px 0; }
+            #treeCanvas { width: 320px; height: 320px; }
+        }
+
+        #treeCanvas {
+            background: transparent;
+            z-index: 2;
+        }
+
+        .wishes-card {
+            flex: 1;
+            background: #1e1e1e;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            color: #d4d4d4;
+            border-left: 5px solid #4fc1ff;
+            min-height: 320px;
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .wishes-card h3 {
+            color: #4fc1ff;
+            margin-bottom: 25px;
+            font-size: 22px;
+        }
+
+        .glitch-wish-line {
+            margin-bottom: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            min-height: 48px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stage1" class="screen active">
+        <div class="input-card">
+            <h2>Who is celebrating today?</h2>
+            <input type="text" id="userName" placeholder="Enter name..." autocomplete="off">
+            <button onclick="startCelebration()">Next ➔</button>
+        </div>
+    </div>
+
+    <div id="stage2" class="screen">
+        <div class="cake-stage-container">
+            <canvas id="cakeCanvas" width="200" height="140"></canvas>
+        </div>
+        
+        <div class="ide-window">
+            <span class="code-class">.Happy_Birthday</span> {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">font-family</span>: <span class="code-string">'Consolas'</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">content</span>: <span class="code-string">"Happy Birthday <span id="dynamicName"></span>!"</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">color</span>: <span class="code-string">#4fc1ff</span>;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-property">status</span>: <span class="code-string">'<span id="typingStatus"></span>'</span><span class="typing-line" id="cursorLine"></span><br>
+            }
+        </div>
+
+        <button id="openCardBtn" style="visibility: hidden;" onclick="goToCard()">Next Step ➔</button>
+    </div>
+
+    <div id="stage3" class="screen">
+        <div class="card-wrapper" id="paperCard">
+            <div class="card-side card-front">
+                <h2 style="margin-bottom: 15px;">A Message Inside</h2>
+                <p style="color: #666; text-align: center; font-size: 14px;">Click fold to unpack the source files...</p>
+                <button onclick="flipPaper()">Flip Open ➔</button>
+            </div>
+            <div class="card-side card-back">
+                <h3>Unlock Your Wishes</h3>
+                <div class="heart-btn" onclick="revealTreeAndFallingWishes()">❤️</div>
+                <p style="font-size: 11px; color: #858585;">TAP THE HEART TO COMPILE</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="stage4" class="screen">
+        <div class="final-split-layout">
+            <canvas id="treeCanvas" width="420" height="420"></canvas>
+            
+            <div class="wishes-card">
+                <h3 id="wishesHeader">To a Great Person! 🎉</h3>
+                <div class="glitch-wish-line" id="wishLine1"></div>
+                <div class="glitch-wish-line" id="wishLine2"></div>
+                <div class="glitch-wish-line" id="wishLine3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let targetName = "";
+
+        function changeStage(currentId, nextId) {
+            document.getElementById(currentId).classList.remove('active');
+            document.getElementById(nextId).classList.add('active');
+        }
+
+        // --- STAGE 1 -> STAGE 2 ---
+        function startCelebration() {
+            const nameInput = document.getElementById('userName').value.trim();
+            targetName = nameInput ? nameInput : "Coder";
+            document.getElementById('dynamicName').innerText = targetName;
+            
+            changeStage('stage1', 'stage2');
+            
+            // Fire sequential layer drop engine
+            initLayeredCakeDrop();
+        }
+
+        // --- STAGE 2 LAYER-BY-LAYER CAKE PHYSICS ENGINE ---
+        function initLayeredCakeDrop() {
+            const canvas = document.getElementById('cakeCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Individual physics parameters per layer segment
+            let layers = [
+                { type: 'base', y: -60, targetY: 110, velocity: 0, active: true, done: false },
+                { type: 'frosting', y: -100, targetY: 94, velocity: 0, active: false, done: false },
+                { type: 'candle', y: -140, targetY: 68, velocity: 0, active: false, done: false }
+            ];
+
+            const gravity = 0.4;
+            const bounceFactor = -0.5;
+
+            function processPhysics() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let allDone = true;
+
+                layers.forEach((layer, idx) => {
+                    if (layer.active && !layer.done) {
+                        layer.velocity += gravity;
+                        layer.y += layer.velocity;
+
+                        if (layer.y >= layer.targetY) {
+                            layer.y = layer.targetY;
+                            layer.velocity *= bounceFactor;
+
+                            if (Math.abs(layer.velocity) < 0.3) {
+                                layer.done = true;
+                                // Unlock the next layer sequence dropping down
+                                if (idx + 1 < layers.length) {
+                                    layers[idx + 1].active = true;
+                                    layers[idx + 1].y = -40; // drop position start
+                                }
+                            }
+                        }
+                    }
+                    if (!layer.done) allDone = false;
+
+                    // --- DRAW SEGMENTS INDIVIDUALLY BASED ON PROGRESS CURRENT POSITIONS ---
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, layer.y);
+
+                    if (layer.type === 'base' && layer.active) {
+                        ctx.fillStyle = '#f3b1cd';
+                        ctx.fillRect(-50, -26, 100, 26);
+                    }
+                    else if (layer.type === 'frosting' && layer.active) {
+                        ctx.fillStyle = '#ff4066';
+                        ctx.fillRect(-50, -10, 100, 10);
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(-50, -13, 100, 3);
+                        for(let i = -45; i <= 45; i += 15) {
+                            ctx.beginPath();
+                            ctx.arc(i, -10, 4, 0, Math.PI);
+                            ctx.fill();
+                        }
+                    }
+                    else if (layer.type === 'candle' && layer.active) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(-3, -15, 6, 15);
+                        ctx.fillStyle = '#ffaa00';
+                        ctx.beginPath();
+                        ctx.ellipse(0, -21, 5, 7, 0, 0, 2 * Math.PI);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+
+                if (!allDone) {
+                    requestAnimationFrame(processPhysics);
+                } else {
+                    // Trigger text compiling only after last layer safely locks down
+                    setTimeout(typeCodeStatus, 200);
+                }
+            }
+            requestAnimationFrame(processPhysics);
+        }
+
+        function typeCodeStatus() {
+            const statusText = "Success";
+            const statusElement = document.getElementById('typingStatus');
+            let index = 0;
+
+            function type() {
+                if (index < statusText.length) {
+                    statusElement.innerHTML += statusText.charAt(index);
+                    index++;
+                    setTimeout(type, 120);
+                } else {
+                    document.getElementById('cursorLine').style.display = "none";
+                    document.getElementById('openCardBtn').style.visibility = 'visible';
+                }
+            }
+            type();
+        }
+
+        // --- STAGE 2 -> STAGE 3 ---
+        function goToCard() {
+            changeStage('stage2', 'stage3');
+        }
+
+        function flipPaper() {
+            document.getElementById('paperCard').classList.add('flipped');
+        }
+
+        // --- STAGE 3 -> STAGE 4 ---
+        function revealTreeAndFallingWishes() {
+            document.getElementById('wishesHeader').innerText = `To ${targetName}! 🎉`;
+            changeStage('stage3', 'stage4');
+            
+            // Fire tree expansion, followed directly by falling leaf engine & glitch sequencing
+            growTreeEngine();
+        }
+
+        // --- STAGE 4: CANVAS TREE AND FALLING LEAF ENGINE ---
+        let leavesArray = []; 
+        let captureLeaves = false;
+
+        function growTreeEngine() {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Setup tracking structures to capture leaf coordinates
+            leavesArray = [];
+            captureLeaves = true;
+
+            function drawBranch(startX, startY, len, angle, branchWidth) {
+                ctx.beginPath();
+                ctx.save();
+                ctx.strokeStyle = "#2d2d2d"; 
+                ctx.lineWidth = branchWidth;
+                ctx.translate(startX, startY);
+                ctx.rotate(angle * Math.PI / 180);
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -len);
+                ctx.stroke();
+
+                if (len < 10) {
+                    // Draw stationary leaf on tree
+                    ctx.beginPath();
+                    let color = Math.random() > 0.4 ? "#ff5e7e" : "#ffccd5";
+                    ctx.fillStyle = color;
+                    ctx.moveTo(0, -len);
+                    ctx.bezierCurveTo(-5, -len-5, -10, -len, 0, -len+10);
+                    ctx.bezierCurveTo(10, -len, 5, -len-5, 0, -len);
+                    ctx.fill();
+
+                    if (captureLeaves) {
+                        // Calculate absolute matrix position coordinates to transform stationary points to floating falling leaf objects
+                        let matrix = ctx.getTransform();
+                        leavesArray.push({
+                            x: matrix.e,
+                            y: matrix.f,
+                            color: color,
+                            speedY: Math.random() * 1.5 + 1,
+                            speedX: Math.random() * 2 - 1,
+                            rotation: Math.random() * 360,
+                            rotSpeed: Math.random() * 2 - 1,
+                            detached: false
+                        });
+                    }
+                    ctx.restore();
+                    return;
+                }
+
+                setTimeout(() => {
+                    drawBranch(0, -len, len * 0.76, angle - 22, branchWidth * 0.65);
+                    drawBranch(0, -len, len * 0.76, angle + 22, branchWidth * 0.65);
+                }, 35);
+
+                ctx.restore();
+            }
+
+            // Start base tree loop
+            drawBranch(canvas.width / 2, canvas.height, 85, 0, 7);
+
+            // Detach leaf points and initialize gravity drop timeline sequence exactly 1.8s after bloom
+            setTimeout(() => {
+                captureLeaves = false; 
+                startLeafDropLoop();
+                triggerGlitchSequencer(); // Sync decoding wishes together with the downpour
+            }, 1800);
+        }
+
+        function startLeafDropLoop() {
+            const canvas = document.getElementById('treeCanvas');
+            const ctx = canvas.getContext('2d');
+
+            function runDropAnimation() {
+                // Clear and recreate the backdrop frames safely
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // 1. Keep redraw active on static skeleton trunks framework base layout
+                function drawStaticTrunk(startX, startY, len, angle, branchWidth) {
+                    ctx.beginPath();
+                    ctx.save();
+                    ctx.strokeStyle = "#2d2d2d";
+                    ctx.lineWidth = branchWidth;
+                    ctx.translate(startX, startY);
+                    ctx.rotate(angle * Math.PI / 180);
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, -len);
+                    ctx.stroke();
+
+                    if (len >= 10) {
+                        drawStaticTrunk(0, -len, len * 0.76, angle - 22, branchWidth * 0.65);
+                        drawStaticTrunk(0, -len, len * 0.76, angle + 22, branchWidth * 0.65);
+                    }
+                    ctx.restore();
+                }
+                drawStaticTrunk(canvas.width / 2, canvas.height, 85, 0, 7);
+
+                // 2. Compute physics matrices on all detached downpour elements
+                let activeFalling = false;
+                leavesArray.forEach(leaf => {
+                    leaf.y += leaf.speed
